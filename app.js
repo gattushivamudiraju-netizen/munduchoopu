@@ -302,7 +302,8 @@ function chartPoints(c, tf) {
     if (i) { const r = (b.c / B[i - 1].c - 1) * 100; if (r > mu) { mu = r; iu = i; } if (r < md) { md = r; idn = i; } } });
   const avg = B.reduce((s, b) => s + b.v, 0) / n, vx = B[iv].v / (avg || 1), vr = iv ? (B[iv].c / B[iv - 1].c - 1) * 100 : (B[iv].c / B[iv].o - 1) * 100;
   const off = (1 - z.c / B[ih].h) * 100;
-  let read = vr >= 0 ? `The heaviest volume came on a rising ${unit} (${pct(vr)}): the kind of ${unit} big buyers leave behind.` : `The heaviest volume came on a falling ${unit} (${pct(vr)}): heavy selling, a warning sign.`;
+  const vs = iv ? ` (${pct(vr)})` : "";
+  let read = vr >= 0 ? `The heaviest volume came on a ${iv ? "rising " + unit : "green candle"}${vs}: the kind of ${unit} big buyers leave behind.` : `The heaviest volume came on a ${iv ? "falling " + unit : "red candle"}${vs}: heavy selling, a warning sign.`;
   read += off > 15 ? ` It ended ${Math.round(off)}% below its high, so the move had faded.` : off < 5 && ch > 0 ? " It ended near its high, so buyers were still in control." : "";
   el.innerHTML = head + `<ul>
    <li><b>Move:</b> ${fp(a.o)} to ${fp(z.c)}, <b class="${ch >= 0 ? "up" : "dn"}">${pct(ch)}</b> over ${n} ${tf === "1d" ? "trading day" : unit}s.</li>
