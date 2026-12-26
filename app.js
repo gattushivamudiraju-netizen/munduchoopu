@@ -53,7 +53,7 @@ function home() {
     ["practice", "5. Practise", { en: "14 concept questions and 42 real case drills: what would you do, what happened, and the lesson.", te: "14 concept ప్రశ్నలు, 42 నిజమైన case drills: మీరు ఏమి చేస్తారు, ఏమి జరిగింది, పాఠం ఏమిటి." }],
     ["risk", "6. Size it safely", { en: "Position size calculator and the rules that keep you in the game.", te: "Position size calculator, మిమ్మల్ని ఆటలో నిలబెట్టే నియమాలు." }]
   ];
-  $("path").innerHTML = path.map(p => `<a class="card go" href="#${p[0]}"><h3>${p[1]}</h3>${bi(p[2])}</a>`).join("");
+  $("path").innerHTML = path.map(p => `<a class="card go" href="#${p[0]}"><h3><span class="num">${p[1].split(". ")[0]}</span>${p[1].split(". ")[1]}</h3>${bi(p[2])}</a>`).join("");
 }
 
 /* hero chart: drawn at its own width */
@@ -75,27 +75,27 @@ const series = (() => {
 })();
 function draw() {
   const svg = $("chart"); if (!svg || !svg.clientWidth) return;
-  const W = svg.clientWidth, H = svg.clientHeight, ink = "#04140b";
+  const W = svg.clientWidth, H = svg.clientHeight, ink = "#dff1f7", acc = "#ff2e7e", up = "#36d690";
   const n = series.p.length, top = 34, ph = H * 0.62, vb = H - 22, vh = H * 0.2;
   const min = Math.min(...series.p) - 2, max = Math.max(...series.p) + 2;
   const X = i => 8 + i * (W - 16) / (n - 1), Y = y => top + (max - y) / (max - min) * (ph - top);
   const base = series.p.slice(8, 36), bTop = Math.max(...base), bLow = Math.min(...base);
   const narrow = W < 520, fs = narrow ? 12 : 14;
-  let g = "";
+  let g = `<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up}" stop-opacity=".38"/><stop offset="1" stop-color="${up}" stop-opacity="0"/></linearGradient></defs>`;
   g += `<rect x="${X(8)}" y="${Y(bTop) - 4}" width="${X(35) - X(8)}" height="${Y(bLow) - Y(bTop) + 8}" fill="${ink}" opacity=".08" rx="6"/>`;
   g += `<line x1="${X(8)}" x2="${X(46)}" y1="${Y(bTop)}" y2="${Y(bTop)}" stroke="${ink}" stroke-dasharray="4 4" opacity=".5"/>`;
   const vmax = Math.max(...series.v), bw = Math.max(2, (W - 16) / n - 2);
-  series.v.forEach((v, i) => { g += `<rect x="${X(i) - bw / 2}" y="${vb - v / vmax * vh}" width="${bw}" height="${v / vmax * vh}" fill="${ink}" opacity="${i === 36 ? 0.9 : 0.35}"/>`; });
+  series.v.forEach((v, i) => { g += `<rect x="${X(i) - bw / 2}" y="${vb - v / vmax * vh}" width="${bw}" height="${v / vmax * vh}" fill="${i === 36 ? acc : ink}" opacity="${i === 36 ? 1 : 0.22}" rx="1.5"/>`; });
   const line = series.p.map((y, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(y).toFixed(1)).join("");
-  g += `<path d="${line} L${X(n - 1)} ${ph} L${X(0)} ${ph}Z" fill="#ffffff" opacity=".28"/>`;
-  g += `<path d="${line}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  g += `<path d="${line} L${X(n - 1)} ${ph} L${X(0)} ${ph}Z" fill="url(#hg)"/>`;
+  g += `<path d="${line}" fill="none" stroke="${up}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
   const t = (x, y, s, a = "start", w = 600) => `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w}" fill="${ink}" text-anchor="${a}" font-family="Inter,sans-serif">${s}</text>`;
   g += t(X(9), Y(bLow) + 6 + fs + 4, narrow ? "Quiet base: funds accumulate" : "Quiet base: volume dries up, funds accumulate");
-  g += `<circle cx="${X(36)}" cy="${Y(series.p[36])}" r="5" fill="${ink}"/>`;
+  g += `<circle cx="${X(36)}" cy="${Y(series.p[36])}" r="11" fill="${acc}" opacity=".25"/><circle cx="${X(36)}" cy="${Y(series.p[36])}" r="5.5" fill="${acc}" stroke="#06222e" stroke-width="2"/>`;
   const bl = "Breakout, 3x volume", fits = X(36) + 8 + bl.length * fs * 0.58 < W;
   g += t(fits ? X(36) + 8 : X(36) - 8, Y(series.p[36]) + fs + 6, bl, fits ? "start" : "end");
   const i30 = 49, iend = n - 1;
-  g += `<circle cx="${X(i30)}" cy="${Y(series.p[i30])}" r="4" fill="${ink}"/>`;
+  g += `<circle cx="${X(i30)}" cy="${Y(series.p[i30])}" r="4.5" fill="${up}" stroke="#06222e" stroke-width="2"/><circle cx="${X(iend)}" cy="${Y(series.p[iend])}" r="4.5" fill="${up}" stroke="#06222e" stroke-width="2"/>`;
   g += t(X(i30) - 6, Y(series.p[i30]) - 9, "+30%", "end", 700);
   g += t(X(iend), top - 12, "+45% climax", "end", 700);
   g += t(8, H - 4, "Volume", "start", 400);
@@ -108,7 +108,7 @@ const ro = new ResizeObserver(draw); ro.observe($("chart"));
 function learn() {
   $("lessons").innerHTML = D.lessons.map((l, i) => `
    <details id="d-${l.id}"${i === 0 ? " open" : ""}>
-    <summary><span class="pill">${l.level}</span><span class="t"><b>${l.title.en}</b><span class="te tl">${l.title.te}</span></span><span class="pill dn" data-dn="${l.id}" hidden>Done</span></summary>
+    <summary><span class="pill">${l.level}</span><span class="t"><b>${l.title.en}</b><span class="te tl">${l.title.te}</span></span><span class="pill done" data-dn="${l.id}" hidden>Done</span></summary>
     <div class="body">
      <ul class="pts">${l.points.map(p => `<li><span class="en">${p.en}</span> <span class="te">${p.te}</span></li>`).join("")}</ul>
      <div class="key">${bi(l.key)}</div>
@@ -193,8 +193,8 @@ function caseCard(c, open) {
   const i = D.cases.indexOf(c), sc = D.scen[c.id];
   const tags = c.types.map(t => `<span class="pill">${D.types.find(x => x.id === t).name}</span>`).join(" ");
   return `
-   <details id="case-${c.id}" class="${c.dir === "down" ? "dn" : ""}"${open ? " open" : ""}>
-    <summary><span class="t"><b>${c.name} <span class="note">${c.sym} · ${c.yr}</span></b><span class="note">Case: ${sc[0]}</span><span class="sum-tr">${D.trig[c.id]}</span></span><span class="pill ${c.stat < 0 ? "neg" : "dn"}">${c.stat > 0 ? "+" : ""}${c.stat}%</span></summary>
+   <details id="case-${c.id}" class="${c.dir === "down" ? "down" : ""}"${open ? " open" : ""}>
+    <summary><span class="t"><b>${c.name} <span class="note">${c.sym} · ${c.yr}</span></b><span class="note">Case: ${sc[0]}</span><span class="sum-tr">${D.trig[c.id]}</span></span><span class="pill ${c.stat < 0 ? "neg" : "up"}">${c.stat > 0 ? "+" : ""}${c.stat}%</span></summary>
     <div class="body">
      <p class="note">${c.stat > 0 ? "+" : ""}${c.stat}% ${c.statl} · ${c.sector}</p>
      <div class="kp"><p class="lab">Key points</p><ul>
