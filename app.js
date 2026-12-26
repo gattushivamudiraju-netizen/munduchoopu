@@ -23,7 +23,7 @@ function setLang(l) {
 }
 
 /* ---------- routing ---------- */
-const views = ["home", "learn", "movers", "track", "check", "practice", "risk"];
+const views = ["home", "learn", "movers", "setups", "track", "check", "practice", "risk"];
 function route() {
   const h = location.hash.slice(1);
   const v = views.includes(h) ? h : "home";
@@ -48,10 +48,11 @@ function home() {
   const path = [
     ["learn", "1. Learn", { en: "How price moves, who the big players are and what footprints they leave.", te: "ధర ఎలా కదులుతుంది, పెద్ద ఆటగాళ్ళు ఎవరు, వాళ్ళు ఏ అడుగుజాడలు వదులుతారు." }],
     ["movers", "2. Study 42 real cases", { en: "8 kinds of situations, each with at least 5 real 2025 and 2026 examples: chart, decision point and the news that moved it, date by date.", te: "8 రకాల పరిస్థితులు, ప్రతిదానికి కనీసం 5 నిజమైన 2025, 2026 ఉదాహరణలు: chart, నిర్ణయ సమయం, తేదీల వారీగా వార్తలు." }],
-    ["track", "3. Track the money", { en: "Free places to see bulk deals, fund portfolios and shareholding, and how late each is.", te: "Bulk deals, fund portfolios, shareholding ఉచితంగా చూసే చోట్లు, ఒక్కొక్కటి ఎంత ఆలస్యం." }],
-    ["check", "4. Check a stock", { en: "A scored checklist that also catches red flags.", te: "Red flags ని కూడా పట్టుకునే score తో checklist." }],
-    ["practice", "5. Practise", { en: "14 concept questions and 42 real case drills: what would you do, what happened, and the lesson.", te: "14 concept ప్రశ్నలు, 42 నిజమైన case drills: మీరు ఏమి చేస్తారు, ఏమి జరిగింది, పాఠం ఏమిటి." }],
-    ["risk", "6. Size it safely", { en: "Position size calculator and the rules that keep you in the game.", te: "Position size calculator, మిమ్మల్ని ఆటలో నిలబెట్టే నియమాలు." }]
+    ["setups", "3. Find a setup", { en: "The 5 best setups from our cases, what to skip, and 2 prompts to copy into any AI.", te: "మన cases నుంచి 5 ఉత్తమ setups, ఏవి వదిలేయాలి, ఏ AI లో అయినా paste చేయగల 2 prompts." }],
+    ["track", "4. Track the money", { en: "Free places to see bulk deals, fund portfolios and shareholding, and how late each is.", te: "Bulk deals, fund portfolios, shareholding ఉచితంగా చూసే చోట్లు, ఒక్కొక్కటి ఎంత ఆలస్యం." }],
+    ["check", "5. Check a stock", { en: "A scored checklist that also catches red flags.", te: "Red flags ని కూడా పట్టుకునే score తో checklist." }],
+    ["practice", "6. Practise", { en: "14 concept questions and 42 real case drills: what would you do, what happened, and the lesson.", te: "14 concept ప్రశ్నలు, 42 నిజమైన case drills: మీరు ఏమి చేస్తారు, ఏమి జరిగింది, పాఠం ఏమిటి." }],
+    ["risk", "7. Size it safely", { en: "Position size calculator and the rules that keep you in the game.", te: "Position size calculator, మిమ్మల్ని ఆటలో నిలబెట్టే నియమాలు." }]
   ];
   $("path").innerHTML = path.map(p => `<a class="card go" href="#${p[0]}"><h3><span class="num">${p[1].split(". ")[0]}</span>${p[1].split(". ")[1]}</h3>${bi(p[2])}</a>`).join("");
 }
@@ -425,6 +426,30 @@ function drawCase(svg) {
   svg.innerHTML = g;
 }
 
+/* ---------- setups: copy buttons and links to cases ---------- */
+function setups() {
+  const v = $("v-setups"); if (!v) return;
+  v.addEventListener("click", async e => {
+    const a = e.target.closest("[data-case]");
+    if (a) {
+      renderCases("all");
+      setTimeout(() => { const d = $("case-" + a.dataset.case); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); } }, 500);
+      return;
+    }
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const pre = $(b.dataset.copy), msg = $(b.dataset.copy + "-msg");
+    try {
+      await navigator.clipboard.writeText(pre.textContent.trim());
+      b.textContent = "Copied"; msg.textContent = "Copied. Paste it into any AI that has web search on.";
+      setTimeout(() => { b.textContent = "Copy prompt"; }, 2500);
+    } catch (err) {
+      const r = document.createRange(); r.selectNodeContents(pre);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      msg.textContent = "Copying was blocked. The prompt is selected: copy it from your keyboard or the menu.";
+    }
+  });
+}
+
 /* ---------- track ---------- */
 function track() {
   $("sources").innerHTML = D.sources.map(s => `
@@ -564,7 +589,7 @@ function start(d) {
   load(d);
   setLang(S.lang);
   for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => setLang(b.dataset.l));
-  home(); learn(); candles(); movers(); track(); checks(); quiz(); quizEvents(); risk();
+  home(); learn(); candles(); movers(); setups(); track(); checks(); quiz(); quizEvents(); risk();
   const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   addEventListener("hashchange", () => (document.startViewTransition && !calm()) ? document.startViewTransition(route) : route());
   let tick = false;
