@@ -313,17 +313,25 @@ function chartPoints(c, tf) {
    <p class="read"><b>Read it:</b> ${read}</p>`;
 }
 /* full-screen chart */
-let FS = null;
+let FS = null, FSPH = null;
+function fsClick(e) {
+  const tv = e.target.closest("[data-tv]");
+  if (tv) { const box = tv.parentElement, sv = FS.querySelector(".mchart"); sv.dataset.tf = tv.dataset.tv; for (const x of box.children) x.setAttribute("aria-pressed", x === tv); drawAny(sv); return; }
+  if (e.target.closest("[data-fsx]")) closeFS();
+}
 function openFS(box) {
   if (FS) closeFS();
-  FS = box; box.classList.add("fs"); document.body.classList.add("fsopen");
+  FS = box; FSPH = document.createElement("div"); FSPH.style.height = box.offsetHeight + "px";
+  box.replaceWith(FSPH); document.body.appendChild(box); box.addEventListener("click", fsClick);
+  box.classList.add("fs"); document.body.classList.add("fsopen");
   history.pushState({ fs: 1 }, "", location.href);
   box.querySelector(".fsx").focus();
   if (box.requestFullscreen && matchMedia("(pointer:coarse)").matches) box.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {});
 }
 function closeFS(fromPop) {
   if (!FS) return; const box = FS; FS = null;
-  box.classList.remove("fs"); document.body.classList.remove("fsopen");
+  box.removeEventListener("click", fsClick); box.classList.remove("fs"); document.body.classList.remove("fsopen");
+  if (FSPH) { FSPH.replaceWith(box); FSPH = null; }
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (!fromPop && history.state && history.state.fs) history.back();
   box.querySelector(".fsb").focus({ preventScroll: true });
