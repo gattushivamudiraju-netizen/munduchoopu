@@ -28,12 +28,12 @@ function route() {
   const h = location.hash.slice(1);
   const v = views.includes(h) ? h : "home";
   for (const s of document.querySelectorAll("section[data-v]")) s.classList.toggle("on", s.dataset.v === v);
-  for (const a of document.querySelectorAll("#nav a")) {
+  for (const a of document.querySelectorAll("#nav a, #tabbar a")) {
     const on = a.getAttribute("href") === "#" + v;
-    if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    if (on) { a.setAttribute("aria-current", "page"); if (a.closest("#nav") && a.offsetParent) a.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     else a.removeAttribute("aria-current");
   }
-  if (views.includes(h)) window.scrollTo(0, 0);
+  if (views.includes(h)) window.scrollTo({ top: 0, behavior: "instant" });
   if (v === "home") draw();
 }
 
@@ -88,7 +88,7 @@ function draw() {
   series.v.forEach((v, i) => { g += `<rect x="${X(i) - bw / 2}" y="${vb - v / vmax * vh}" width="${bw}" height="${v / vmax * vh}" fill="${i === 36 ? acc : ink}" opacity="${i === 36 ? 1 : 0.22}" rx="1.5"/>`; });
   const line = series.p.map((y, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(y).toFixed(1)).join("");
   g += `<path d="${line} L${X(n - 1)} ${ph} L${X(0)} ${ph}Z" fill="url(#hg)"/>`;
-  g += `<path d="${line}" fill="none" stroke="${up}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g += `<path d="${line}" pathLength="1" class="ln" fill="none" stroke="${up}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
   const t = (x, y, s, a = "start", w = 600) => `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w}" fill="${ink}" text-anchor="${a}" font-family="Inter,sans-serif">${s}</text>`;
   g += t(X(9), Y(bLow) + 6 + fs + 4, narrow ? "Quiet base: funds accumulate" : "Quiet base: volume dries up, funds accumulate");
   g += `<circle cx="${X(36)}" cy="${Y(series.p[36])}" r="11" fill="${acc}" opacity=".25"/><circle cx="${X(36)}" cy="${Y(series.p[36])}" r="5.5" fill="${acc}" stroke="#06222e" stroke-width="2"/>`;
@@ -267,7 +267,8 @@ function drawCase(svg) {
   }
   const line = P.map((p, k) => (k ? "L" : "M") + X(tms(p[0])).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
   g += `<path d="${line} L${X(t1)} ${bot} L${X(t0)} ${bot}Z" fill="currentColor" opacity=".12"/>`;
-  g += `<path d="${line}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g += `<path d="${line}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"${svg.dataset.drawn ? "" : ` pathLength="1" class="ln"`}/>`;
+  svg.dataset.drawn = 1;
   P.forEach(p => { const x = X(tms(p[0])), y = Y(p[1]); g += p[2] ? `<circle cx="${x}" cy="${y}" r="3.5" style="fill:var(--bg)" stroke="currentColor" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="3.5" fill="currentColor"/>`; });
   const placed = [];
   c.ev.forEach((e, k) => {
@@ -428,7 +429,17 @@ function start(d) {
   setLang(S.lang);
   for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => setLang(b.dataset.l));
   home(); learn(); candles(); movers(); track(); checks(); quiz(); quizEvents(); risk();
-  addEventListener("hashchange", route);
+  const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  addEventListener("hashchange", () => (document.startViewTransition && !calm()) ? document.startViewTransition(route) : route());
+  let tick = false;
+  const onScroll = () => {
+    tick = false;
+    const el = document.documentElement, max = el.scrollHeight - el.clientHeight, y = el.scrollTop || 0;
+    $("prog").style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    $("totop").classList.toggle("on", y > 900);
+  };
+  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  $("totop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }));
   route();
   window.claude?.hot?.snapshot?.(() => S);
 }
