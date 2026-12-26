@@ -75,7 +75,7 @@ const series = (() => {
 })();
 function draw() {
   const svg = $("chart"); if (!svg || !svg.clientWidth) return;
-  const W = svg.clientWidth, H = svg.clientHeight, ink = "#dff1f7", acc = "#e8885f", up = "#36d690";
+  const W = svg.clientWidth, H = svg.clientHeight, ink = "#dff1f7", acc = "#ff2e7e", up = "#36d690";
   const n = series.p.length, top = 34, ph = H * 0.62, vb = H - 22, vh = H * 0.2;
   const min = Math.min(...series.p) - 2, max = Math.max(...series.p) + 2;
   const X = i => 8 + i * (W - 16) / (n - 1), Y = y => top + (max - y) / (max - min) * (ph - top);
