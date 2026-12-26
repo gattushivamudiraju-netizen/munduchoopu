@@ -75,7 +75,7 @@ const series = (() => {
 })();
 function draw() {
   const svg = $("chart"); if (!svg || !svg.clientWidth) return;
-  const W = svg.clientWidth, H = svg.clientHeight, ink = "#dff1f7", acc = "#ff2e7e", up = "#36d690";
+  const W = svg.clientWidth, H = svg.clientHeight, ink = "#dff1f7", acc = "#e8885f", up = "#36d690";
   const n = series.p.length, top = 34, ph = H * 0.62, vb = H - 22, vh = H * 0.2;
   const min = Math.min(...series.p) - 2, max = Math.max(...series.p) + 2;
   const X = i => 8 + i * (W - 16) / (n - 1), Y = y => top + (max - y) / (max - min) * (ph - top);
@@ -106,15 +106,20 @@ const ro = new ResizeObserver(draw); ro.observe($("chart"));
 
 /* ---------- learn ---------- */
 function learn() {
-  $("lessons").innerHTML = D.lessons.map((l, i) => `
+  $("lessons").innerHTML = D.lessons.map((l, i) => { const x = D.lx && D.lx[l.id]; return `
    <details id="d-${l.id}"${i === 0 ? " open" : ""}>
     <summary><span class="pill">${l.level}</span><span class="t"><b>${l.title.en}</b><span class="te tl">${l.title.te}</span></span><span class="pill done" data-dn="${l.id}" hidden>Done</span></summary>
     <div class="body">
+     ${x ? `<div class="short"><p class="lab">In short <span class="te">· సంక్షిప్తంగా</span></p>${bi(x.s)}</div>` : ""}
      <ul class="pts">${l.points.map(p => `<li><span class="en">${p.en}</span> <span class="te">${p.te}</span></li>`).join("")}</ul>
-     <div class="key">${bi(l.key)}</div>
+     ${x ? `<div class="kp lkp"><p class="lab">Key points <span class="te">· ముఖ్యమైన విషయాలు</span></p>
+      <ol>${x.k.map(k => `<li><span class="en">${k.en}</span> <span class="te">${k.te}</span></li>`).join("")}</ol>
+      <div class="key"><span class="lab">Remember</span> ${bi(l.key)}</div></div>
+     <div class="ex"><p class="lab">Example <span class="te">· ఉదాహరణ</span></p>${bi(x.ex)}</div>
+     <div class="words"><p class="lab">Words to know <span class="te">· తెలుసుకోవాల్సిన పదాలు</span></p><dl>${x.w.map(w => `<dt>${w[0]}</dt><dd>${bi(w[1])}</dd>`).join("")}</dl></div>` : `<div class="key">${bi(l.key)}</div>`}
      <p style="margin-top:12px"><button class="btn ghost" data-mark="${l.id}"></button></p>
     </div>
-   </details>`).join("");
+   </details>`; }).join("");
   $("lessons").addEventListener("click", e => {
     const b = e.target.closest("[data-mark]"); if (!b) return;
     const id = b.dataset.mark; S.done[id] = !S.done[id]; save(); learnState();
@@ -204,9 +209,11 @@ function caseCard(c, open) {
       <li><b>Lesson:</b> ${D.drills[c.id][2]}</li></ul></div>
      <p class="tags">${tags}</p>
      <div class="decide"><p class="lab">Decision point</p><p>${sc[1]}</p><button class="btn ghost" data-rv="${c.id}">See what happened</button><p class="rv" id="rv-${c.id}" hidden>${sc[2]}</p></div>
-     ${D.ohlc && D.ohlc[c.id] ? `<div class="chips tfc" role="group" aria-label="Chart view for ${c.name}" data-tc="${i}">${TFC.map(t => `<button data-tv="${t[0]}" aria-pressed="${t[0] === "1d"}">${t[1]}</button>`).join("")}</div>` : ""}
-     <svg class="mchart${c.dir === "down" ? " dn" : ""}" data-c="${i}" data-tf="${D.ohlc && D.ohlc[c.id] ? "1d" : "line"}" role="img" aria-label="Price chart of ${c.name}"></svg>
-     <p class="note" id="cn-${c.id}"></p>
+     <div class="cbox" id="cb-${c.id}">
+      <div class="cbar"><p class="cfs-t"><b>${c.name}</b> <span class="note">${c.sym}</span></p>${D.ohlc && D.ohlc[c.id] ? `<div class="chips tfc" role="group" aria-label="Chart view for ${c.name}" data-tc="${i}">${TFC.map(t => `<button data-tv="${t[0]}" aria-pressed="${t[0] === "1d"}">${t[1]}</button>`).join("")}</div>` : ""}<button class="fsb" data-fs="${c.id}" aria-label="Open the ${c.name} chart full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button><button class="fsx" data-fsx aria-label="Close full screen">✕ Close</button></div>
+      <div class="cgrid"><div class="cmain"><svg class="mchart${c.dir === "down" ? " dn" : ""}" data-c="${i}" data-tf="${D.ohlc && D.ohlc[c.id] ? "1d" : "line"}" role="img" aria-label="Price chart of ${c.name}"></svg>
+      <p class="note" id="cn-${c.id}"></p></div><aside class="kp ckp" id="ck-${c.id}" aria-live="polite"></aside></div>
+     </div>
      ${c.note ? `<p class="note">${c.note}</p>` : ""}
      <p class="lab">How it played out, step by step</p>
      <ol class="steps">${c.ev.map((e, k) => `<li><span class="n">${k + 1}</span><span>${hl(e[1])}<span class="r${c.dir === "down" ? " dn" : ""}">→ ${hl(e[2])}</span></span></li>`).join("")}</ol>
@@ -249,7 +256,9 @@ function movers() {
     const g = e.target.closest("[data-go]");
     if (g) { e.preventDefault(); const d = $("case-" + g.dataset.go); d.open = true; d.scrollIntoView({ block: "start" }); return; }
     const tv = e.target.closest("[data-tv]");
-    if (tv) { const box = tv.parentElement, sv = box.nextElementSibling; sv.dataset.tf = tv.dataset.tv; for (const x of box.children) x.setAttribute("aria-pressed", x === tv); drawAny(sv); return; }
+    if (tv) { const box = tv.parentElement, sv = tv.closest(".cbox").querySelector(".mchart"); sv.dataset.tf = tv.dataset.tv; for (const x of box.children) x.setAttribute("aria-pressed", x === tv); drawAny(sv); return; }
+    const fb = e.target.closest("[data-fs]"); if (fb) { openFS(fb.closest(".cbox")); return; }
+    if (e.target.closest("[data-fsx]")) { closeFS(); return; }
     const b = e.target.closest("[data-rv]"); if (!b) return; const r = $("rv-" + b.dataset.rv); r.hidden = !r.hidden; b.textContent = r.hidden ? "See what happened" : "Hide";
   });
 }
@@ -270,10 +279,58 @@ function bars(id) {
 }
 const fday = t => { const d = new Date(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 function drawAny(svg) {
-  const c = D.cases[+svg.dataset.c], note = $("cn-" + c.id);
-  if (svg.dataset.tf === "line" || !D.ohlc || !D.ohlc[c.id]) { drawCase(svg); if (note) note.innerHTML = LINE_NOTE; return; }
-  drawCaseCandles(svg, c, svg.dataset.tf, note);
+  const c = D.cases[+svg.dataset.c], note = $("cn-" + c.id), tf = svg.dataset.tf;
+  if (tf === "line" || !D.ohlc || !D.ohlc[c.id]) { drawCase(svg); if (note) note.innerHTML = LINE_NOTE; } else drawCaseCandles(svg, c, tf, note);
+  chartPoints(c, D.ohlc && D.ohlc[c.id] ? tf : "line");
 }
+/* key points that the chart itself shows, worked out from the candles */
+const pct = x => (x > 0 ? "+" : "") + (Math.abs(x) >= 10 ? Math.round(x) : x.toFixed(1)) + "%";
+const fmon = t => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function chartPoints(c, tf) {
+  const el = $("ck-" + c.id); if (!el) return;
+  const head = `<p class="lab">Chart key points <span class="te">· chart లో ముఖ్యాంశాలు</span></p>`;
+  if (tf === "line") {
+    const P = c.pts, a = P[0], b = P[P.length - 1], hi = P.reduce((m, p) => p[1] > m[1] ? p : m), lo = P.reduce((m, p) => p[1] < m[1] ? p : m);
+    el.innerHTML = head + `<ul><li><b>News prices:</b> ${fp(a[1])} on ${fday(tms(a[0]))} to ${fp(b[1])} on ${fday(tms(b[0]))}, <b class="${b[1] >= a[1] ? "up" : "dn"}">${pct((b[1] / a[1] - 1) * 100)}</b>.</li><li><b>Highest quoted:</b> ${fp(hi[1])}, ${fday(tms(hi[0]))}.</li><li><b>Lowest quoted:</b> ${fp(lo[1])}, ${fday(tms(lo[0]))}.</li><li><b>Steps:</b> ${c.ev.length} dated news steps, listed below the chart.</li></ul>`;
+    return;
+  }
+  const B = bars(c.id)[tf], n = B.length, when = b => tf === "1d" ? "on " + fday(b.t) : tf === "1w" ? "in the week of " + fday(b.t) : "in " + fmon(b.t);
+  const unit = { "1d": "day", "1w": "week", "1mo": "month" }[tf];
+  const a = B[0], z = B[n - 1], ch = (z.c / a.o - 1) * 100;
+  let ih = 0, il = 0, iu = -1, idn = -1, mu = 0, md = 0, iv = 0;
+  B.forEach((b, i) => { if (b.h > B[ih].h) ih = i; if (b.l < B[il].l) il = i; if (b.v > B[iv].v) iv = i;
+    if (i) { const r = (b.c / B[i - 1].c - 1) * 100; if (r > mu) { mu = r; iu = i; } if (r < md) { md = r; idn = i; } } });
+  const avg = B.reduce((s, b) => s + b.v, 0) / n, vx = B[iv].v / (avg || 1), vr = iv ? (B[iv].c / B[iv - 1].c - 1) * 100 : (B[iv].c / B[iv].o - 1) * 100;
+  const off = (1 - z.c / B[ih].h) * 100;
+  let read = vr >= 0 ? `The heaviest volume came on a rising ${unit} (${pct(vr)}): the kind of ${unit} big buyers leave behind.` : `The heaviest volume came on a falling ${unit} (${pct(vr)}): heavy selling, a warning sign.`;
+  read += off > 15 ? ` It ended ${Math.round(off)}% below its high, so the move had faded.` : off < 5 && ch > 0 ? " It ended near its high, so buyers were still in control." : "";
+  el.innerHTML = head + `<ul>
+   <li><b>Move:</b> ${fp(a.o)} to ${fp(z.c)}, <b class="${ch >= 0 ? "up" : "dn"}">${pct(ch)}</b> over ${n} ${tf === "1d" ? "trading day" : unit}s.</li>
+   <li><b>High:</b> ${fp(B[ih].h)} ${when(B[ih])}.</li><li><b>Low:</b> ${fp(B[il].l)} ${when(B[il])}.</li>
+   ${iu > 0 ? `<li><b>Biggest rise:</b> <b class="up">${pct(mu)}</b> ${when(B[iu])}.</li>` : ""}
+   ${idn > 0 ? `<li><b>Biggest fall:</b> <b class="dn">${pct(md)}</b> ${when(B[idn])}.</li>` : ""}
+   <li><b>Heaviest volume:</b> ${vx.toFixed(1)} times the average, ${when(B[iv])}.</li></ul>
+   <p class="read"><b>Read it:</b> ${read}</p>`;
+}
+/* full-screen chart */
+let FS = null;
+function openFS(box) {
+  if (FS) closeFS();
+  FS = box; box.classList.add("fs"); document.body.classList.add("fsopen");
+  history.pushState({ fs: 1 }, "", location.href);
+  box.querySelector(".fsx").focus();
+  if (box.requestFullscreen && matchMedia("(pointer:coarse)").matches) box.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {});
+}
+function closeFS(fromPop) {
+  if (!FS) return; const box = FS; FS = null;
+  box.classList.remove("fs"); document.body.classList.remove("fsopen");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!fromPop && history.state && history.state.fs) history.back();
+  box.querySelector(".fsb").focus({ preventScroll: true });
+}
+addEventListener("popstate", () => closeFS(true));
+addEventListener("keydown", e => { if (e.key === "Escape") closeFS(); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && FS) closeFS(); });
 function drawCaseCandles(svg, c, tf, note) {
   const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
   const B = bars(c.id)[tf], n = B.length, fs = W < 420 ? 11 : 12;
