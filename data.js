@@ -267,3 +267,12 @@ D.rules = [
   { en: "Book part of the profit as the move extends, and trail the stop on the rest.", te: "కదలిక పెరిగే కొద్దీ లాభంలో కొంత తీసుకోండి, మిగిలినదానికి stop ని పైకి జరపండి." },
   { en: "Stocks can open far below your stop after bad news (a gap). Your real loss can be bigger than planned, so size small.", te: "చెడు వార్త తర్వాత స్టాక్ మీ stop కంటే చాలా కింద open కావచ్చు (gap). నిజమైన నష్టం plan కంటే ఎక్కువ కావచ్చు, అందుకే చిన్న size." }
 ];
+
+// Timeframes for the candlestick lesson.
+D.tfs = [
+  { id: "15m", name: "15 min", use: { en: "Intraday only: shows the exact breakout minutes. Use it to fine-tune an entry on the breakout day, never to decide the trade.", te: "Intraday మాత్రమే: breakout జరిగిన నిమిషాలు. Breakout రోజు entry ని సరిచేయడానికి, trade నిర్ణయానికి కాదు." } },
+  { id: "30m", name: "30 min", use: { en: "Intraday, a little calmer than 15 min. Good to see whether a breakout holds through the day.", te: "Intraday, 15 min కంటే కొంచెం ప్రశాంతంగా. Breakout రోజంతా నిలుస్తుందో చూడటానికి." } },
+  { id: "1d", name: "Daily", use: { en: "The main swing trading chart. Find the base, the breakout on volume, and set your stop loss here.", te: "Swing trading కి ప్రధాన chart. Base, volume తో breakout, stop loss ఇక్కడే." } },
+  { id: "1w", name: "Weekly", use: { en: "Shows the trend and tight weekly closes. A breakout is stronger when the weekly chart agrees.", te: "Trend, ఇరుకైన weekly closes చూపిస్తుంది. Weekly chart కూడా ఒప్పుకుంటే breakout బలంగా ఉంటుంది." } },
+  { id: "1mo", name: "Monthly", use: { en: "The big picture: long bases and old highs. Check it before trusting any shorter chart.", te: "పెద్ద చిత్రం: పొడవైన bases, పాత highs. చిన్న chart నమ్మే ముందు ఇది చూడండి." } }
+];

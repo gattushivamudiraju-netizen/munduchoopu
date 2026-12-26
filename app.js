@@ -129,6 +129,60 @@ function learnState() {
   for (const p of document.querySelectorAll("[data-dn]")) p.hidden = !S.done[p.dataset.dn];
 }
 
+/* ---------- candlestick lesson (illustration) ---------- */
+const C15 = (() => {
+  let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const bars = []; let p = 100; const days = 252, per = 25;
+  for (let d = 0; d < days; d++) {
+    const drift = d < 60 ? -0.25 : d < 200 ? (78 - p) * 0.004 : d === 200 ? 1.4 : d < 252 ? 0.12 : 0;
+    const vol = d < 200 ? 0.8 : 1.2;
+    for (let k = 0; k < per; k++) {
+      const o = p; p = Math.max(5, p + drift / per * 4 + (r() - 0.5) * vol + (d === 200 && k < 6 ? 0.5 : 0));
+      const h = Math.max(o, p) + r() * vol * 0.6, l = Math.min(o, p) - r() * vol * 0.6;
+      bars.push({ d, k, o, h, l, c: p, v: (d >= 200 ? 2 : d > 170 ? 0.6 : 1) * (0.6 + r()) * (d === 200 ? 3 : 1) });
+    }
+  }
+  return bars;
+})();
+function agg(key) {
+  const m = new Map();
+  for (const b of C15) { const g = key(b); const x = m.get(g); if (!x) m.set(g, { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }); else { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; x.v += b.v; } }
+  return [...m.values()];
+}
+const TFDATA = {
+  "15m": () => C15.filter(b => b.d >= 199 && b.d <= 200),
+  "30m": () => agg(b => b.d * 100 + (b.k >> 1)).slice(-13 * 4),
+  "1d": () => agg(b => b.d).slice(-60),
+  "1w": () => agg(b => Math.floor(b.d / 5)),
+  "1mo": () => agg(b => Math.floor(b.d / 21))
+};
+let curTf = "1d";
+function drawCandles() {
+  const svg = $("cchart"); if (!svg || !svg.clientWidth) return;
+  const W = svg.clientWidth, H = svg.clientHeight, B = TFDATA[curTf](), n = B.length;
+  const top = 12, ph = H * 0.72, vb = H - 4, vh = H * 0.2;
+  const hi = Math.max(...B.map(b => b.h)), lo = Math.min(...B.map(b => b.l)), vmax = Math.max(...B.map(b => b.v));
+  const step = (W - 8) / n, bw = Math.max(1.5, step * 0.62), Y = v => top + (hi - v) / (hi - lo || 1) * (ph - top);
+  let g = "";
+  B.forEach((b, i) => {
+    const x = 4 + step * i + step / 2, up = b.c >= b.o, col = up ? "var(--g)" : "var(--red)";
+    g += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" style="stroke:${col}" stroke-width="1"/>`;
+    const y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c));
+    g += `<rect x="${x - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" style="fill:${col}"/>`;
+    g += `<rect x="${x - bw / 2}" y="${vb - b.v / vmax * vh}" width="${bw}" height="${b.v / vmax * vh}" style="fill:${col}" opacity=".35"/>`;
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
+  const t = D.tfs.find(x => x.id === curTf);
+  $("tfnote").textContent = `${t.name} candles: ${n} candles shown, each one ${{ "15m": "15 minutes", "30m": "30 minutes", "1d": "one trading day", "1w": "one week", "1mo": "one month" }[curTf]}.`;
+  for (const b of document.querySelectorAll("#tfbtn button")) b.setAttribute("aria-pressed", b.dataset.tf === curTf);
+}
+function candles() {
+  $("tfbtn").innerHTML = D.tfs.map(t => `<button data-tf="${t.id}" aria-pressed="${t.id === curTf}">${t.name}</button>`).join("");
+  $("tfuse").innerHTML = D.tfs.map(t => `<li><b>${t.name}:</b> <span class="en">${t.use.en}</span> <span class="te">${t.use.te}</span></li>`).join("");
+  $("tfbtn").addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; curTf = b.dataset.tf; drawCandles(); });
+  new ResizeObserver(drawCandles).observe($("cchart"));
+}
+
 /* ---------- movers ---------- */
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const tms = d => Date.parse(d + "T00:00:00Z");
@@ -151,6 +205,7 @@ function caseCard(c, open) {
      <p class="tags">${tags}</p>
      <div class="decide"><p class="lab">Decision point</p><p>${sc[1]}</p><button class="btn ghost" data-rv="${c.id}">See what happened</button><p class="rv" id="rv-${c.id}" hidden>${sc[2]}</p></div>
      <svg class="mchart${c.dir === "down" ? " dn" : ""}" data-c="${i}" role="img" aria-label="Price chart of ${c.name} from ${fdate(c.pts[0][0])} to ${fdate(c.pts[c.pts.length - 1][0])}"></svg>
+     <p class="note"><b>Chart:</b> a line through the dated prices in the news reports below, not candles. Each dot is the price a report quoted that day, usually the close or the day's high or low, as the step says.</p>
      ${c.note ? `<p class="note">${c.note}</p>` : ""}
      <p class="lab">How it played out, step by step</p>
      <ol class="steps">${c.ev.map((e, k) => `<li><span class="n">${k + 1}</span><span>${hl(e[1])}<span class="r${c.dir === "down" ? " dn" : ""}">→ ${hl(e[2])}</span></span></li>`).join("")}</ol>
@@ -372,7 +427,7 @@ function start(d) {
   load(d);
   setLang(S.lang);
   for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => setLang(b.dataset.l));
-  home(); learn(); movers(); track(); checks(); quiz(); quizEvents(); risk();
+  home(); learn(); candles(); movers(); track(); checks(); quiz(); quizEvents(); risk();
   addEventListener("hashchange", route);
   route();
   window.claude?.hot?.snapshot?.(() => S);

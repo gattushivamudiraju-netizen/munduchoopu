@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munduchoopu: before the move</title>
-<meta name="claude:search" content="A bilingual English and Telugu learning app about why Indian NSE stocks rise 10%, 30% or 45% in weeks, and how FII, DII and mutual fund buying leaves footprints. It has lessons, 42 real 2025 and 2026 cases in 8 situation types with highlighted key points, price charts, decision points, dated news timelines and case drills, a guide to free data sources, a scored stock checklist, a quiz and a position size calculator. Green and white trading-desk look with an illustrated breakout chart. Also known as a stock market course, smart money tracker or swing trading tutorial.">
+<meta name="claude:search" content="A bilingual English and Telugu learning app about why Indian NSE stocks rise 10%, 30% or 45% in weeks, and how FII, DII and mutual fund buying leaves footprints. It has lessons, 42 real 2025 and 2026 cases in 8 situation types with highlighted key points, price charts, decision points, dated news timelines, case drills and a candlestick timeframes lesson, a guide to free data sources, a scored stock checklist, a quiz and a position size calculator. Green and white trading-desk look with an illustrated breakout chart. Also known as a stock market course, smart money tracker or swing trading tutorial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,7 @@ input[type=text],input[type=number]{font:16px Inter,sans-serif;width:100%;min-he
 .steps .r{display:block;margin-top:4px;font-weight:600;color:var(--gd)}
 .dn .steps .r,.steps .r.dn{color:var(--red)}
 .decide{background:var(--mist);border-radius:10px;padding:10px 12px;margin:8px 0}.decide .lab{margin-top:0}.rv{font-weight:600;margin-top:10px}
+#cchart{width:100%;height:300px;display:block;margin:6px 0}
 .kp{background:light-dark(#fff6d6,#2b2410);border-left:5px solid #e0a800;border-radius:10px;padding:10px 12px;margin:10px 0}
 .kp .lab{margin-top:0;color:light-dark(#7a5a00,#f4c25a)}.kp ul{margin:4px 0 0;padding-left:18px}.kp li{margin:4px 0}
 b.hl{background:light-dark(#fff1b8,#4a3b0c);color:var(--ink);padding:0 3px;border-radius:4px;font-weight:700}
@@ -184,6 +185,16 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
   <div class="meter" style="margin-top:10px"><i id="lprog"></i></div>
   <p class="note" id="lcount"></p>
   <div id="lessons"></div>
+  <section class="tgroup" id="candles">
+   <h3>Candlesticks and timeframes</h3>
+   <p class="en">Each candle shows four prices for one period: open, high, low and close. Green means it closed above its open, red means below. The thin lines (wicks) show how far the price went before it came back. Switch the timeframe to see the same move through different lenses.</p>
+   <p class="te">ప్రతి candle ఒక కాలానికి నాలుగు ధరలు చూపిస్తుంది: open, high, low, close. ఆకుపచ్చ అంటే open కంటే పైన close, ఎరుపు అంటే కింద. సన్నని గీతలు (wicks) ధర ఎంత దూరం వెళ్ళి తిరిగి వచ్చిందో చూపిస్తాయి. Timeframe మార్చి అదే కదలికను వేర్వేరు కోణాల్లో చూడండి.</p>
+   <div class="chips" role="group" aria-label="Timeframe" id="tfbtn"></div>
+   <svg id="cchart" role="img" aria-label="Illustrated candlestick chart"></svg>
+   <p class="note" id="tfnote"></p>
+   <p class="note">Illustration of a typical pattern built from one made-up price series, not a real stock. The 15 min and 30 min views show the breakout days; the daily, weekly and monthly views show the whole move.</p>
+   <div class="kp"><p class="lab">Which timeframe to use</p><ul id="tfuse"></ul></div>
+  </section>
  </div></div>
 </section>
 
