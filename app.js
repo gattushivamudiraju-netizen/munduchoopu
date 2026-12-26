@@ -112,11 +112,11 @@ function learn() {
     <div class="body">
      ${x ? `<div class="short"><p class="lab">In short <span class="te">· సంక్షిప్తంగా</span></p>${bi(x.s)}</div>` : ""}
      <ul class="pts">${l.points.map(p => `<li><span class="en">${p.en}</span> <span class="te">${p.te}</span></li>`).join("")}</ul>
-     ${x ? `<div class="kp lkp"><p class="lab">Key points <span class="te">· ముఖ్యమైన విషయాలు</span></p>
+     ${x ? `<div class="ex"><p class="lab">Example <span class="te">· ఉదాహరణ</span></p>${bi(x.ex)}</div>
+     <div class="words"><p class="lab">Words to know <span class="te">· తెలుసుకోవాల్సిన పదాలు</span></p><dl>${x.w.map(w => `<dt>${w[0]}</dt><dd>${bi(w[1])}</dd>`).join("")}</dl></div>
+     <div class="kp lkp"><p class="lab">Key points: what we learned <span class="te">· ఈ పాఠంలో నేర్చుకున్నది</span></p>
       <ol>${x.k.map(k => `<li><span class="en">${k.en}</span> <span class="te">${k.te}</span></li>`).join("")}</ol>
-      <div class="key"><span class="lab">Remember</span> ${bi(l.key)}</div></div>
-     <div class="ex"><p class="lab">Example <span class="te">· ఉదాహరణ</span></p>${bi(x.ex)}</div>
-     <div class="words"><p class="lab">Words to know <span class="te">· తెలుసుకోవాల్సిన పదాలు</span></p><dl>${x.w.map(w => `<dt>${w[0]}</dt><dd>${bi(w[1])}</dd>`).join("")}</dl></div>` : `<div class="key">${bi(l.key)}</div>`}
+      <div class="key"><span class="lab">Remember</span> ${bi(l.key)}</div></div>` : `<div class="key">${bi(l.key)}</div>`}
      <p style="margin-top:12px"><button class="btn ghost" data-mark="${l.id}"></button></p>
     </div>
    </details>`; }).join("");
