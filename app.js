@@ -466,7 +466,7 @@ function track() {
 const maxScore = D.checks.flatMap(g => g.items).filter(i => i[1] > 0).reduce((a, i) => a + i[1], 0);
 function checks() {
   $("checks").innerHTML = D.checks.map(g => `<h3 style="margin-top:18px">${g.g}</h3>` + g.items.map(i => `
-   <label class="ck${i[1] < 0 ? " neg" : ""}"><input type="checkbox" id="${i[0]}" data-c="${i[0]}"><span><span class="en">${i[2]}</span> <span class="te">${i[3]}</span></span><span class="wt">${i[1] > 0 ? "+" : ""}${i[1]}</span></label>`).join("")).join("");
+   <label class="ck${i[1] < 0 ? " neg" : ""}"><input type="checkbox" id="${i[0]}" data-c="${i[0]}"><span><span class="en">${i[2]}</span> <span class="te">${i[3]}</span></span><span class="wt">${i[1] > 0 ? "+" + i[1] : "Red flag"}</span></label>`).join("")).join("");
   $("checks").addEventListener("change", e => { const c = e.target.dataset.c; if (!c) return; S.checks[c] = e.target.checked; save(); score(); });
   $("stock").addEventListener("input", e => { S.stock = e.target.value; save(); });
   $("csave").addEventListener("click", () => {
@@ -535,7 +535,7 @@ function quiz() {
   $("quiz").innerHTML = `<div class="qhead"><span>Question ${ds.i + 1} of ${total}</span><span>Score ${right}</span></div>
    <div class="meter" style="margin:8px 0 12px"><i style="width:${ds.i / total * 100}%"></i></div>
    ${q.h ? `<p class="lab">${q.h}</p>` : ""}
-   <h3 class="en">${q.q.en}</h3>${q.q.te ? `<p class="te" style="font-weight:600">${q.q.te}</p>` : ""}
+   <h3${q.q.te ? ` class="en"` : ""}>${q.q.en}</h3>${q.q.te ? `<p class="te" style="font-weight:600">${q.q.te}</p>` : ""}
    ${q.o.map((o, i) => `<button class="opt${answered ? (i === q.a ? " ok" : i === ans ? " no" : "") : ""}" data-o="${i}"${answered ? " disabled" : ""}>${o}</button>`).join("")}
    ${answered ? `<div class="key">${ans === q.a ? "Right. " : "Not quite. "}<p class="en">${q.w.en}</p>${q.w.te ? `<p class="te">${q.w.te}</p>` : ""}${q.early ? `<p class="lab">What you could have spotted early</p><p>${q.early}</p>` : ""}</div>
    <p style="margin-top:12px"><button class="btn" id="qnext">${ds.i + 1 === total ? "See result" : "Next question"}</button></p>` : ""}`;
