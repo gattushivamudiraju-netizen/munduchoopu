@@ -291,9 +291,6 @@ function drawCaseCandles(svg, c, tf, note) {
     g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${(vb - b.v / vmax * vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v / vmax * vh).toFixed(1)}" style="fill:${col}" opacity=".3"/>`;
   });
   const ih = B.findIndex(b => b.h === hi), il = B.findIndex(b => b.l === lo);
-  const cl = (x) => Math.min(Math.max(x, 34), W - 34);
-  g += txt(cl(X(ih)), Y(hi) - 8, `High ${fp(hi)}`, "middle", 700);
-  g += txt(cl(X(il)), Y(lo) + fs + 6, `Low ${fp(lo)}`, "middle", 700);
   const find = t => { if (t < B[0].t - 4 * 864e5 || t > B[n - 1].end + 864e5) return -1; let k = B.findIndex(b => b.end >= t); return k < 0 ? n - 1 : k; };
   const placed = []; let shown = 0;
   c.ev.forEach((e, k) => {
@@ -305,6 +302,15 @@ function drawCaseCandles(svg, c, tf, note) {
     placed.push([x, cy]);
     g += `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" style="fill:var(--ink)"/><text x="${x.toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bg)" font-family="Inter,sans-serif">${k + 1}</text>`;
   });
+  const lab = (x0, y, s) => {
+    const w = s.length * fs * 0.6, cl = x => Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2);
+    const free = x => !placed.some(p => Math.abs(p[0] - x) < w / 2 + 11 && Math.abs(p[1] - (y - 4)) < 17);
+    let x = cl(x0);
+    for (const k of [1, -1, 2, -2, 3, -3]) { if (free(x)) break; x = cl(x0 + k * (w / 2 + 14)); }
+    g += txt(x, y, s, "middle", 700);
+  };
+  lab(X(ih), Y(hi) - 8, `High ${fp(hi)}`);
+  lab(X(il), Y(lo) + fs + 6, `Low ${fp(lo)}`);
   g += txt(padL, H - 6, fday(B[0].t), "start", 600) + txt(W - padR, H - 6, fday(B[n - 1].end), "end", 600);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
   if (note) {
