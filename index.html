@@ -14,7 +14,7 @@
 --acc:#ff2e7e;--accb:#ff2e7e;--acct:light-dark(#c8105a,#ff79ad);--accbg:light-dark(#ffe3ee,#3d1426);
 --g:light-dark(#0a9d5a,#36d690);--gd:light-dark(#08794a,#4fe0a0);--gbg:light-dark(#dcf5e9,#0c3a2a);
 --red:light-dark(#d1293d,#ff7b88);--redbg:light-dark(#fde8ea,#3a1219);
---deep:#06222e;--deep2:#0b3a4c;--ice:#dff1f7;
+--deep:#06222e;--sel:light-dark(#06222e,#dff1f7);--selt:light-dark(#ffffff,#06222e);--deep2:#0b3a4c;--ice:#dff1f7;
 --sh:0 1px 2px rgb(6 34 46/.06),0 8px 24px -12px rgb(6 34 46/.18);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -132,7 +132,7 @@ input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 4px var(--accb
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 .chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:42px;padding:0 16px;font-weight:600;cursor:pointer;transition:border-color .15s}
 .chips button:hover{border-color:var(--acc)}
-.chips button[aria-pressed=true]{background:var(--accb);border-color:var(--accb);color:#fff}
+.chips button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selt)}
 .mchart{width:100%;height:220px;display:block;margin:6px 0;color:var(--gd)}
 .mchart.dn{color:var(--red)}
 .steps{list-style:none;padding:0;margin:8px 0}
@@ -206,11 +206,11 @@ details[open]>.body{animation:fade .35s var(--ease) both}
  .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;text-decoration:none;color:var(--mute);font:600 12px/1 Inter,sans-serif}
  .tabbar a span{font-size:12px}
  .tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
- .tabbar a[aria-current=page]{color:var(--acct);background:var(--accbg)}
+ .tabbar a[aria-current=page]{color:var(--selt);background:var(--sel)}
  .tabbar a{-webkit-tap-highlight-color:transparent}
  .tabbar a:active{transform:scale(.94)}
  .tabbar a[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
- .tabbar a[aria-current=page]::before{content:"";position:absolute;top:-6px;left:50%;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--acc);transform:translateX(-50%)}
+ .tabbar a[aria-current=page]::before{content:"";position:absolute;top:-6px;left:50%;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--sel);transform:translateX(-50%)}
  .mini{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
  .totop{bottom:calc(82px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
 }
@@ -233,7 +233,7 @@ details[open]>.body{animation:fade .35s var(--ease) both}
 .cfs-t{display:none;margin:0 auto 0 0}
 .fsb,.fsx{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .fsb{margin-left:auto}.fsb svg{width:16px;height:16px}.fsb:hover{border-color:var(--acc);color:var(--acct)}
-.fsx{display:none;background:var(--accb);border-color:var(--accb);color:#fff}
+.fsx{display:none;background:var(--sel);border-color:var(--sel);color:var(--selt)}
 .cgrid{display:grid;gap:12px;margin-top:6px}
 .ckp{margin:0}.ckp ul{padding-left:18px}.ckp li{margin:6px 0}.ckp .up{color:var(--gd)}.ckp .dn{color:var(--red)}.ckp .read{margin:8px 0 0}
 @container (min-width:700px){.cgrid{grid-template-columns:minmax(0,1fr) minmax(220px,34%);align-items:start}}
@@ -448,13 +448,13 @@ body.fsopen{overflow:hidden}body.fsopen #tabbar,body.fsopen #totop{display:none}
  <p class="te">ముందుచూపు నేర్చుకోవడం కోసం మాత్రమే. ఇది investment సలహా కాదు, ఏ స్టాక్ నీ సిఫార్సు చేయదు.</p>
 </div></footer>
 
-<script src="data.js?v=17"></script>
-<script src="cases.js?v=17"></script>
-<script src="cases2.js?v=17"></script>
-<script src="cases3.js?v=17"></script>
-<script src="keypoints.js?v=17"></script>
-<script src="lessons2.js?v=17"></script>
-<script src="ohlc.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="cases.js?v=18"></script>
+<script src="cases2.js?v=18"></script>
+<script src="cases3.js?v=18"></script>
+<script src="keypoints.js?v=18"></script>
+<script src="lessons2.js?v=18"></script>
+<script src="ohlc.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
