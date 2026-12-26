@@ -602,6 +602,7 @@ function start(d) {
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
   $("totop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }));
   route();
+  if (/[?&]selftest/.test(location.search)) { const t = document.createElement("script"); t.src = "selftest.js?v=21"; document.body.appendChild(t); }
   window.claude?.hot?.snapshot?.(() => S);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
