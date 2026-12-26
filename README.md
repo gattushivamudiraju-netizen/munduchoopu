@@ -2,6 +2,8 @@
 
 A learning app, in English and Telugu, about why Indian (NSE) stocks rise 10% in a week, 30% in a few weeks or 45% in a month, and how FII, DII and mutual fund buying shows up in public data.
 
+**Live app:** https://gattushivamudiraju-netizen.github.io/munduchoopu/
+
 ## What's inside
 - **Learn:** 9 lessons, basics to advanced, plus a candlestick lesson with 15 min, 30 min, daily, weekly and monthly views (illustration).
 - **Movers:** 42 real cases from 2025 and 2026 in 8 situation types (results, orders, policy, insiders and block deals, index changes, IPOs, fraud and governance, good results but the stock falls). Each case has highlighted key points, a decision point, a price chart and dated news steps, with sources.
