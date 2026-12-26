@@ -204,8 +204,9 @@ function caseCard(c, open) {
       <li><b>Lesson:</b> ${D.drills[c.id][2]}</li></ul></div>
      <p class="tags">${tags}</p>
      <div class="decide"><p class="lab">Decision point</p><p>${sc[1]}</p><button class="btn ghost" data-rv="${c.id}">See what happened</button><p class="rv" id="rv-${c.id}" hidden>${sc[2]}</p></div>
-     <svg class="mchart${c.dir === "down" ? " dn" : ""}" data-c="${i}" role="img" aria-label="Price chart of ${c.name} from ${fdate(c.pts[0][0])} to ${fdate(c.pts[c.pts.length - 1][0])}"></svg>
-     <p class="note"><b>Chart:</b> a line through the dated prices in the news reports below, not candles. Each dot is the price a report quoted that day, usually the close or the day's high or low, as the step says.</p>
+     ${D.ohlc && D.ohlc[c.id] ? `<div class="chips tfc" role="group" aria-label="Chart view for ${c.name}" data-tc="${i}">${TFC.map(t => `<button data-tv="${t[0]}" aria-pressed="${t[0] === "1d"}">${t[1]}</button>`).join("")}</div>` : ""}
+     <svg class="mchart${c.dir === "down" ? " dn" : ""}" data-c="${i}" data-tf="${D.ohlc && D.ohlc[c.id] ? "1d" : "line"}" role="img" aria-label="Price chart of ${c.name}"></svg>
+     <p class="note" id="cn-${c.id}"></p>
      ${c.note ? `<p class="note">${c.note}</p>` : ""}
      <p class="lab">How it played out, step by step</p>
      <ol class="steps">${c.ev.map((e, k) => `<li><span class="n">${k + 1}</span><span>${hl(e[1])}<span class="r${c.dir === "down" ? " dn" : ""}">→ ${hl(e[2])}</span></span></li>`).join("")}</ol>
@@ -234,7 +235,7 @@ function renderCases(f) {
     </section>`;
   }).join("");
   if (cro) cro.disconnect();
-  cro = new ResizeObserver(es => { for (const e of es) drawCase(e.target); });
+  cro = new ResizeObserver(es => { for (const e of es) drawAny(e.target); });
   for (const sv of document.querySelectorAll(".mchart")) cro.observe(sv);
 }
 function movers() {
@@ -247,8 +248,71 @@ function movers() {
   $("cases").addEventListener("click", e => {
     const g = e.target.closest("[data-go]");
     if (g) { e.preventDefault(); const d = $("case-" + g.dataset.go); d.open = true; d.scrollIntoView({ block: "start" }); return; }
+    const tv = e.target.closest("[data-tv]");
+    if (tv) { const box = tv.parentElement, sv = box.nextElementSibling; sv.dataset.tf = tv.dataset.tv; for (const x of box.children) x.setAttribute("aria-pressed", x === tv); drawAny(sv); return; }
     const b = e.target.closest("[data-rv]"); if (!b) return; const r = $("rv-" + b.dataset.rv); r.hidden = !r.hidden; b.textContent = r.hidden ? "See what happened" : "Hide";
   });
+}
+
+/* real NSE candles per case */
+const TFC = [["1d", "Daily"], ["1w", "Weekly"], ["1mo", "Monthly"], ["line", "News line"]];
+const LINE_NOTE = "<b>Chart:</b> a line through the dated prices in the news reports below, not candles. Each dot is the price a report quoted that day, usually the close or the day's high or low, as the step says.";
+const BARS = {};
+function bars(id) {
+  if (BARS[id]) return BARS[id];
+  const o = D.ohlc[id], u = Math.pow(10, o.e); let t = tms(o.d);
+  const B = o.r.split(";").map(r => { const a = r.split(",").map(Number); t += a[0] * 864e5; return { t, o: a[1] * u, h: a[2] * u, l: a[3] * u, c: a[4] * u, v: a[5] }; });
+  const grp = key => { const m = new Map(); for (const b of B) { const k = key(b.t); const x = m.get(k); if (!x) m.set(k, { t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, end: b.t }); else { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; x.v += b.v; x.end = b.t; } } return [...m.values()]; };
+  const wk = t => { const d = new Date(t); return t - ((d.getUTCDay() + 6) % 7) * 864e5; };
+  const mo = t => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  for (const b of B) b.end = b.t;
+  return (BARS[id] = { "1d": B, "1w": grp(wk), "1mo": grp(mo) });
+}
+const fday = t => { const d = new Date(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function drawAny(svg) {
+  const c = D.cases[+svg.dataset.c], note = $("cn-" + c.id);
+  if (svg.dataset.tf === "line" || !D.ohlc || !D.ohlc[c.id]) { drawCase(svg); if (note) note.innerHTML = LINE_NOTE; return; }
+  drawCaseCandles(svg, c, svg.dataset.tf, note);
+}
+function drawCaseCandles(svg, c, tf, note) {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const B = bars(c.id)[tf], n = B.length, fs = W < 420 ? 11 : 12;
+  const top = 26, ph = H * 0.68, vb = H - 22, vh = H * 0.16, padL = 6, padR = 6;
+  const hi = Math.max(...B.map(b => b.h)), lo = Math.min(...B.map(b => b.l)), vmax = Math.max(...B.map(b => b.v)) || 1;
+  const step = (W - padL - padR) / n, bw = Math.max(1.2, Math.min(14, step * 0.66));
+  const X = i => padL + step * i + step / 2, Y = v => top + (hi - v) / (hi - lo || 1) * (ph - top);
+  const txt = (x, y, s, a = "start", w = 600) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" font-weight="${w}" text-anchor="${a}" style="fill:var(--ink)" font-family="Inter,sans-serif">${s}</text>`;
+  let g = "";
+  B.forEach((b, i) => {
+    const x = X(i), col = b.c >= b.o ? "var(--g)" : "var(--red)";
+    g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(b.h).toFixed(1)}" y2="${Y(b.l).toFixed(1)}" style="stroke:${col}" stroke-width="1"/>`;
+    const y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c));
+    g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, y2 - y1).toFixed(1)}" style="fill:${col}" rx="${bw > 5 ? 1 : 0}"/>`;
+    g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${(vb - b.v / vmax * vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v / vmax * vh).toFixed(1)}" style="fill:${col}" opacity=".3"/>`;
+  });
+  const ih = B.findIndex(b => b.h === hi), il = B.findIndex(b => b.l === lo);
+  const cl = (x) => Math.min(Math.max(x, 34), W - 34);
+  g += txt(cl(X(ih)), Y(hi) - 8, `High ${fp(hi)}`, "middle", 700);
+  g += txt(cl(X(il)), Y(lo) + fs + 6, `Low ${fp(lo)}`, "middle", 700);
+  const find = t => { if (t < B[0].t - 4 * 864e5 || t > B[n - 1].end + 864e5) return -1; let k = B.findIndex(b => b.end >= t); return k < 0 ? n - 1 : k; };
+  const placed = []; let shown = 0;
+  c.ev.forEach((e, k) => {
+    const i = find(tms(e[0])); if (i < 0) return; shown++;
+    const x = X(i), hit = y => placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 20);
+    let cy = Y(B[i].h) - 14;
+    while (hit(cy) && cy >= 10) cy -= 21;
+    if (cy < 10) { cy = Y(B[i].l) + 16; while (hit(cy)) cy += 21; }
+    placed.push([x, cy]);
+    g += `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" style="fill:var(--ink)"/><text x="${x.toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bg)" font-family="Inter,sans-serif">${k + 1}</text>`;
+  });
+  g += txt(padL, H - 6, fday(B[0].t), "start", 600) + txt(W - padR, H - 6, fday(B[n - 1].end), "end", 600);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
+  if (note) {
+    const per = { "1d": "one trading day", "1w": "one week", "1mo": "one month" }[tf];
+    let m = `<b>Chart:</b> real NSE candles, ${n} candles, each one ${per}, ${fday(B[0].t)} to ${fday(B[n - 1].end)}. Green closed above its open, red below; bars at the bottom are volume.`;
+    m += shown === c.ev.length ? " Numbered circles mark the news steps below." : ` ${shown} of ${c.ev.length} news steps fall inside these dates and are marked; tap News line to see them all.`;
+    note.innerHTML = m;
+  }
 }
 function drawCase(svg) {
   const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;

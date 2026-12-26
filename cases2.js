@@ -98,10 +98,10 @@ D.cases.push(
 // Extra steps on two earlier cases.
 (() => {
   const w = D.cases.find(c => c.id === "welspun");
-  w.pts.push(["2026-09-03", 2345.5, 0], ["2026-09-04", 2203.7, 0]);
-  w.ev.push(["2026-09-04", "4 Sep 2026: a ₹1,433 crore block deal at ₹2,275, about 3% below market. A promoter company and the CEO sold 2.4% of the company.", "Down 6% to ₹2,203.70. Insiders selling after a big run is a reason to watch closely."]);
+  w.pts.push(["2026-08-25", 2345.5, 0], ["2026-08-26", 2203.7, 0]);
+  w.ev.push(["2026-08-26", "26 Aug 2026: a ₹1,433 crore block deal at ₹2,275, about 3% below market. A promoter company and the CEO sold 2.4% of the company.", "Down 6% to ₹2,203.70. Insiders selling after a big run is a reason to watch closely."]);
   w.src.push(["Kotak Neo, 4 Sep 2026", "https://www.kotakneo.com/news/stocks/welspun-corp-share-price-promoter-ceo-block-deal/"]);
-  w.caution = "Anyone who bought only on the August news bought after a 185% run. Two weeks later the promoter and CEO sold shares in a block deal.";
+  w.caution = "Anyone who bought only on the August news bought after a 185% run. Two days after the second order, the promoter and CEO sold shares in a block deal.";
   const l = D.cases.find(c => c.id === "laurus");
   l.pts.push(["2026-08-31", 1912.5, 0]);
   l.ev.push(["2026-08-31", "31 Aug 2026: MSCI added Laurus to its main India index from 1 Sep. Nuvama estimated about $598 million of buying by funds that track it.", "₹1,912.50, down 1.3% that day: the inclusion had been expected for weeks."]);

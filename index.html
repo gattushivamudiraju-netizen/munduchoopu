@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munduchoopu: before the move</title>
-<meta name="claude:search" content="A bilingual English and Telugu learning app about why Indian NSE stocks rise 10%, 30% or 45% in weeks, and how FII, DII and mutual fund buying leaves footprints. It has lessons, 42 real 2025 and 2026 cases in 8 situation types with highlighted key points, price charts, decision points, dated news timelines, case drills and a candlestick timeframes lesson, a guide to free data sources, a scored stock checklist, a quiz and a position size calculator. Deep teal and ice look with a pink accent and an illustrated breakout chart. Also called a stock market course or trading tutorial.">
+<meta name="claude:search" content="A bilingual English and Telugu learning app about why Indian NSE stocks rise 10%, 30% or 45% in weeks, and how FII, DII and mutual fund buying leaves footprints. It has lessons, 42 real 2025 and 2026 cases in 8 situation types real NSE candlestick charts with daily, weekly and monthly views, decision points, dated news timelines, case drills and a candlestick timeframes lesson, free data sources, a scored stock checklist, a quiz and a position size calculator. Deep teal and ice look with a pink accent and an illustrated breakout chart. Also called a trading tutorial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -151,6 +151,7 @@ b.hl{background:var(--accbg);color:var(--acct);padding:0 4px;border-radius:5px;f
 .tcard{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:44px;box-shadow:var(--sh);transition:transform .2s,border-color .2s}
 .tcard:hover{transform:translateY(-2px);border-color:var(--acc)}
 .tcard b{font:600 17px "Space Grotesk",Inter,sans-serif}
+.tfc{margin:12px 0 0}.tfc button{min-height:40px;padding:0 14px;font-size:14px}
 .chips.scroll{flex-wrap:nowrap;scrollbar-width:none}.chips.scroll button{flex:none}
 .tgroup{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
 .tgroup>h3{font-size:clamp(22px,3vw,28px);font-weight:700}
@@ -294,7 +295,7 @@ details[open]>.body{animation:fade .35s var(--ease) both}
   <h2>42 real cases in 8 situations</h2>
   <p class="en">Big moves come from a handful of repeating situations. Each type below has at least five real examples from 2025 and 2026, rises and falls. Every case has a decision point to test yourself, a price chart, and numbered steps showing what news came out on which date and how the stock reacted.</p>
   <p class="te">పెద్ద కదలికలు కొన్ని పునరావృతమయ్యే పరిస్థితుల నుంచి వస్తాయి. ఒక్కో రకానికి 2025, 2026 నుంచి కనీసం ఐదు నిజమైన ఉదాహరణలు ఉన్నాయి. ప్రతి case కి నిర్ణయ సమయం, price chart, ఏ తేదీన ఏ వార్త, స్టాక్ ఎలా స్పందించింది అనే దశలు.</p>
-  <p class="note">Charts join dated prices quoted in news reports, not every trading day, so moves between dots are smoothed. A hollow dot is approximate: worked out from a % move a report gave. Prices are in rupees.</p>
+  <p class="note">Each case opens on real daily candles from NSE's historical data, with weekly and monthly views. The News line view joins the dated prices quoted in the news reports instead; a hollow dot there is approximate, worked out from a % move a report gave. Prices are in rupees. National Stock Exchange has only the News line, because its own shares are not listed on NSE.</p>
   <div id="board" class="tgrid" style="margin-top:14px"></div>
   <div class="chips scroll" role="group" aria-label="Filter by situation" id="filt"></div>
   <div id="cases"></div>
@@ -422,6 +423,7 @@ details[open]>.body{animation:fade .35s var(--ease) both}
 <script src="cases2.js"></script>
 <script src="cases3.js"></script>
 <script src="keypoints.js"></script>
+<script src="ohlc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
